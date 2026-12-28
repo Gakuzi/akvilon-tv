@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "provenance": "Redacted observed categories/numbers only. Fake lane labels; no provider data. Synthetic scenarios marked separately.",
+  "observed": [
+    {
+      "id": "v29_healthy_grid_local_alias_skip",
+      "source": "v29 observed; preflight no OPEN",
+      "lanes": 4,
+      "started": 3,
+      "clean": 3,
+      "blocked": 1,
+      "expected_cause": "local_preflight_no_open"
+    },
+    {
+      "id": "v31_upgrade_interrupted",
+      "source": "v30/31 observed; three previously live workers interrupted by APK replacement",
+      "lanes": 4,
+      "active_before_upgrade": 3,
+      "pending_after": 3,
+      "previous_unknown": 1,
+      "expected_cause": "upgrade_without_quiescence"
+    },
+    {
+      "id": "v35_cleanup_then_navigation",
+      "source": "v35 observed; every CLOSE timed out with media only; exact fresh cleanup ACK; navigation during wait before any new OPEN",
+      "lanes": 4,
+      "close_outcome": "timeout_media_no_control",
+      "close_wait_ms": 5000,
+      "close_control": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "residual_rtp": [
+        64,
+        427,
+        91,
+        144
+      ],
+      "accepted_au": [
+        1374,
+        1949,
+        2520,
+        2446
+      ],
+      "cleanup_ack_ms": [
+        73,
+        45,
+        16,
+        25
+      ],
+      "cleanup_datagrams": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "navigation_delay_ms": [
+        8000,
+        9000,
+        9000,
+        10000
+      ],
+      "pause_policy_ms": 20000,
+      "new_open_attempted": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "expected_cause": "cancelled_after_cleanup_before_reopen"
+    }
+  ],
+  "synthetic": [
+    {
+      "id": "close_more_than_old_packet_cap",
+      "residual_rtp": 1800,
+      "ack_at_ms": 4200
+    },
+    {
+      "id": "late_exact_close_ui_wait",
+      "open_ack_ms": 5850,
+      "close_ack_ms": 10550,
+      "ui_stop_ms": 50
+    },
+    {
+      "id": "network_preflight_then_restore",
+      "stable_ms": 5000
+    },
+    {
+      "id": "independent_five_identities",
+      "grid_max": 4,
+      "base_slot": 0
+    }
+  ]
+}
