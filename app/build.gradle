@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ru.gosha.akvilontv'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ru.gosha.akvilontv.preview'
+        minSdk 23
+        targetSdk 30
+        versionCode 1
+        versionName '0.7.6-preview'
+    }
+}
+
+
