@@ -1,0 +1,35 @@
+# Android / Gradle
+.gradle/
+.idea/
+local.properties
+*.iml
+**/build/
+build/
+*.apk
+*.aab
+
+# Credentials, signing and personal configuration
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pfx
+*.key
+*secret*
+*token*
+*credential*
+profiles/
+private/
+local/
+logs/
+captures/
+recordings/
+*.log
+*.pcap
+*.pcapng
+*.mp4
+*.m4a
+*.wav
