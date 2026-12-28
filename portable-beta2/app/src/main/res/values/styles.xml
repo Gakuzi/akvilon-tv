@@ -1,0 +1,17 @@
+<resources>
+  <style name="Theme.AkvilonDemo" parent="android:style/Theme.Material.NoActionBar">
+    <item name="android:windowIsTranslucent">true</item>
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:windowFullscreen">true</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:backgroundDimEnabled">false</item>
+    <item name="android:windowContentOverlay">@null</item>
+    <item name="android:windowAnimationStyle">@style/Animation.AkvilonDemo</item>
+  </style>
+  <style name="Animation.AkvilonDemo" parent="android:style/Animation.Activity">
+    <item name="android:activityOpenEnterAnimation">@anim/fade_in_short</item>
+    <item name="android:activityOpenExitAnimation">@anim/stay_short</item>
+    <item name="android:activityCloseEnterAnimation">@anim/stay_short</item>
+    <item name="android:activityCloseExitAnimation">@anim/fade_out_short</item>
+  </style>
+</resources>

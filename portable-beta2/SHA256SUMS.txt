@@ -1,0 +1,2 @@
+5ea9afcd3313a2c5222deb980bfc53782e540f6b85c87195df26bb94636e35bb  akvilon-tv-0.7.35-test-beta2.apk
+51f868d8bb0a6f23363f3987c2d04d0f7a44c15799e4aced2003812691da78f4  akvilon-tv-0.7.35-test-beta2-source.tar.gz

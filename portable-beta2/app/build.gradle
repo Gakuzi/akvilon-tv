@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ru.gosha.akvilontv'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ru.gosha.akvilontv.test'
+        minSdk 23
+        targetSdk 30
+        versionCode 45
+        versionName '0.7.35-test-beta2'
+    }
+}
+
+
+
+dependencies { implementation "com.google.zxing:core:3.5.3" }

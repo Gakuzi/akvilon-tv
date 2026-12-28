@@ -1,0 +1,128 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Домофон · ДЕМО</title><style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Arial,sans-serif;background:#091119;color:#eef6ff;padding:3vh 4vw}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2vh}.brand{font-size:clamp(23px,3vw,44px);font-weight:bold}.tag{background:#ffbf47;color:#231704;border-radius:20px;padding:8px 18px;font-size:clamp(16px,1.8vw,25px);font-weight:bold}.grid{height:64vh;display:grid;grid-template-columns:58% 42%;border-radius:24px;overflow:hidden;border:1px solid #244359}.frame{background:#132431;position:relative;display:grid;place-items:center;overflow:hidden}.frame svg{height:100%;width:100%;opacity:.75}.frame span{position:absolute;bottom:15px;left:15px;padding:10px 15px;border-radius:10px;background:#10212eea;font-size:clamp(15px,1.6vw,23px)}.details{background:#15232f;padding:4vh 3vw;display:flex;flex-direction:column;justify-content:center}.details h1{font-size:clamp(26px,3.8vw,54px);line-height:1.04;margin:0 0 2vh}.details p{font-size:clamp(18px,2vw,29px);line-height:1.4;margin:0 0 2vh;color:#c0d0df}.sub{color:#8facc5!important;font-size:clamp(16px,1.6vw,22px)!important}.controls{display:flex;gap:12px;margin:2.5vh 0 1.8vh;min-height:60px}button{border:3px solid transparent;padding:12px 20px;min-height:54px;border-radius:13px;font-size:clamp(15px,1.8vw,25px);font-weight:700;color:white;background:#2e4454;cursor:pointer}button:focus{outline:none;border-color:#fff;box-shadow:0 0 0 4px #337bfc;transform:scale(1.02)}button.answer{background:#1d6c48}button.end{background:#773b3b}button.warn{background:#734c24}footer{font-size:clamp(15px,1.5vw,22px);color:#abc2d7}.dialog{position:fixed;inset:0;background:#07101bd9;display:grid;place-items:center}.dialog[hidden]{display:none}.dialog-box{border:1px solid #465966;background:#142533;border-radius:20px;padding:4vh 4vw;width:min(760px,88vw)}.dialog h2{margin-top:0;font-size:clamp(25px,3vw,44px)}.dialog p{font-size:clamp(18px,2vw,29px)}@media(max-width:700px){body{padding:3vh 3vw}.grid{height:59vh;grid-template-columns:1fr 1fr}.details{padding:2vh 2vw}.controls{flex-wrap:wrap}}
+
+html { background:transparent }
+body{background:rgba(3,10,19,.58);position:relative;padding:3vh 4vw}
+header,.grid,.controls,footer{position:relative;z-index:1}
+header{background:rgba(11,24,38,.68);border-radius:16px;padding:12px 22px}
+.grid{height:60vh;background:rgba(15,35,49,.68);border-color:#73889b80}
+.details{background:rgba(19,34,48,.85)}
+.frame{background:rgba(19,36,49,.72)}
+footer{background:rgba(11,24,38,.76);border-radius:10px;padding:8px 12px}
+#simulatedTv{position:fixed;inset:0;z-index:-1;background:linear-gradient(120deg,#0d374f,#55746e 60%,#35545b);display:grid;place-items:end start;padding:2vh 2vw;color:#dce7dc;font-size:16px}
+body.native-tv #simulatedTv{display:none}
+body:not(.native-tv){background:linear-gradient(rgba(3,10,19,.58),rgba(3,10,19,.58))}
+.dialog{z-index:2;background:#07101bd1}
+
+body{padding:0;overflow:hidden}
+.grid{position:fixed;inset:0;width:100%;height:100%;display:block;border-radius:0;border:0;background:transparent}
+.frame{position:absolute;inset:0;width:100%;height:100%;background:#182a35}
+.frame svg{width:100%;height:100%;object-fit:cover}
+.frame span{bottom:17vh;left:3vw;font-size:14px}
+.details{position:absolute;top:10vh;left:3vw;max-width:70vw;padding:1vh 2vw;border-radius:14px;background:#0a1726bb}
+.details h1{font-size:clamp(24px,3vw,42px);margin:0 0 1vh}
+.details p{font-size:clamp(13px,1.5vw,23px);margin:0 0 .5vh}
+header{position:fixed;top:1.5vh;left:3vw;right:3vw;z-index:2;background:transparent;padding:0}
+header .brand{font-size:clamp(18px,2.3vw,30px);text-shadow:0 2px 6px #111}
+header .tag{font-size:14px;padding:5px 12px}
+#controls{position:fixed;z-index:3;bottom:3vh;left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:flex-start;gap:2vw;background:#0c1526aa;border-radius:22px;padding:1.3vh 2vw;min-width:0}
+#controls button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:90px;padding:0 4px;background:transparent;border:0;box-shadow:none;transform:none}
+#controls button .ico{width:clamp(70px,6vw,96px);height:clamp(70px,6vw,96px);display:grid;place-items:center;font-size:clamp(22px,2.5vw,34px);background:#4c586d;border-radius:50%;border:3px solid transparent}
+#controls button:focus .ico{border:3px solid #fff;box-shadow:0 0 0 5px #4b88eb;transform:scale(1.06)}
+#controls button.answer .ico{background:#1d9b63}
+#controls button.end .ico{background:#d74747}
+#controls button.warn .ico{background:#b37331}
+#controls button .lbl{font-size:clamp(12px,1.4vw,20px);margin-top:8px;text-shadow:0 1px 3px #000}
+footer{position:fixed;bottom:.5vh;left:1vw;z-index:3;font-size:10px;background:transparent;padding:0}
+body.media-playing{background:transparent}
+body.media-playing .frame{background:transparent}
+body.media-playing .frame svg{visibility:hidden}
+body.media-playing #simulatedTv{display:none}
+.dialog{z-index:5}
+
+/* Rounded floating card: never paint opaque pixels outside its bounds. */
+html{background:transparent!important}
+body{background:rgba(0,0,0,.28)!important;overflow:hidden}
+body.native-tv #simulatedTv{display:none}
+body.media-playing{background:transparent!important}
+.grid{position:fixed;inset:5.5vh 5vw;width:auto;height:auto;border-radius:24px;overflow:hidden;border:1px solid #9eabb66e;box-shadow:0 6px 28px #0006;background:#101b25b0}
+.frame{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:#172932dd}
+body.media-playing .grid,body.media-playing .frame{background:transparent}body.native-tv.media-playing .grid{box-shadow:0 0 0 120vmax rgba(0,0,0,.24),0 6px 28px #0006}
+header{top:7vh;left:7vw;right:7vw;z-index:3}
+header .tag{min-height:32px;border-radius:16px;background:#ffbf47;color:#231704;line-height:1.15;font-size:14px;padding:8px 16px}
+header .tag[hidden]{display:none}
+header button.tag:focus{border-color:#fff;box-shadow:0 0 0 4px #599bf8}
+.details{top:10%;left:2vw;max-width:60vw;background:#0a1726a8;border-radius:14px}
+.frame span{bottom:18vh;left:3vw}
+#controls{bottom:8vh;max-width:85vw;background:#08101b95;border-radius:20px;padding:1.2vh 2vw}
+footer{bottom:6vh;left:7vw;max-width:82vw;color:#d1dce6;font-size:10px;text-shadow:0 1px 3px #000}
+#simulatedTv{z-index:-1;background:linear-gradient(120deg,#274b6b,#64805c 70%,#354c69)}
+body:not(.native-tv){isolation:isolate}
+.dialog{background:#0005;inset:5.5vh 5vw;border-radius:24px}
+header .brand,#status,#frameLabel{display:none}header{justify-content:flex-end}
+#controls{background:transparent;border-radius:0}#controls .lbl{display:none}#controls button{min-width:74px}
+.details{background:#0a172655;padding:8px 15px}.details .sub{font-size:14px!important}
+body:not(.media-playing) #mediaLine{display:none}
+.ico .materialIcon{width:56px;height:56px;max-width:72%;max-height:72%;filter:invert(1);object-fit:contain}.ico{font-size:0!important}
+#controls{background:transparent!important}#controls .lbl{display:none!important}
+body.retained-frame #frame{background:transparent!important}body.retained-frame #frame svg{display:none!important}body.retained-frame #mediaLine{display:block!important}body.reconnecting-frame #frame:after{content:'';position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border:3px solid #ffffff38;border-top-color:#fff;border-radius:50%;animation:retainedspin .85s linear infinite}@keyframes retainedspin{to{transform:rotate(360deg)}}
+header{top:5.8vh} .details{top:3.5%;left:2vw}.details h1{margin-bottom:3px}body.native-tv.postcall #frame svg{visibility:hidden}body.native-tv.postcall #mediaLine{display:block!important}body.native-tv.postcall #subtitle{display:none}.ico{position:relative}.countdown-ring{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);pointer-events:none;transform:rotate(-90deg);overflow:visible}.countdown-ring circle{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .25s linear}.countdown-ring[hidden]{display:none}
+body.native-tv.postcall .grid,body.native-tv.incoming-media .grid{border:0}body.native-tv.incoming-media #frame svg{visibility:hidden}body.native-tv.incoming-media:not(.media-playing) #mediaLine{display:block!important}body.native-tv.postcall.media-playing .details{display:none}body.native-tv.postcall.media-playing #modeTag{display:none}body.native-tv.incoming-media.media-playing #mediaLine{display:none!important}.timer-hint{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);color:#fff;text-shadow:0 1px 4px #000;font-size:15px;z-index:4}.timer-hint[hidden]{display:none}.camera-badge{position:absolute;top:4.5%;right:2vw;z-index:5;background:#f4c34c;color:#161616;border-radius:8px;padding:7px 12px;font-weight:600;font-size:14px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-badge[hidden]{display:none}body.incoming-media #subtitle{display:none}</style></head><body><div id="simulatedTv" aria-hidden="true">Учебный фон ТВ · не реальное приложение</div><header><span class="brand">Аквилон · Домофон</span><button class="tag" id="demoTop" aria-label="Создать учебный вызов">ДЕМО</button></header>
+<main class="grid"><section class="frame" aria-label="Учебный макет видеокадра" id="frame"><svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wall" x1="0" x2="1"><stop stop-color="#93a6b0"/><stop offset="1" stop-color="#435b68"/></linearGradient></defs><rect width="640" height="400" fill="url(#wall)"/><path d="M0 400L236 242H430L640 400Z" fill="#263741"/><rect x="235" y="26" width="204" height="275" rx="3" fill="#233b47" stroke="#b5c3c6" stroke-width="8"/><rect x="254" y="45" width="166" height="229" fill="#3a5261"/><rect x="386" y="148" width="19" height="8" rx="4" fill="#bac9ca"/><path d="M0 0L212 27V288L0 400ZM640 0L474 27V288L640 400Z" fill="#667d86" opacity=".8"/><circle cx="191" cy="147" r="13" fill="#172b37"/><rect x="179" y="163" width="24" height="48" rx="5" fill="#172b37"/></svg><span id="frameLabel">Учебная картинка — не камера</span></section><section class="details"><h1 id="title"></h1><p id="subtitle"></p><p class="sub" id="mediaLine">Видео: не подключено · прямо с Аквилона</p><p id="status" role="status"></p><p id="timer" class="sub" hidden></p></section><span class="tag camera-badge" id="modeTag" hidden>ЗВОНОК · ДЕМО</span><div id="timerHint" class="timer-hint" hidden>← → Остановить таймер</div></main>
+<div class="controls" id="controls"></div><footer></footer>
+
+<script src="state.js"></script><script>
+const nativeTV=location.hash.startsWith('#native');
+if(nativeTV)document.body.classList.add('native-tv');
+let s=DemoState.initial(),idx=0,media='unconfigured',directWaiting=false,directInteracted=false,directDimensions='',hallTimeout=15,waitingSince=0,postCallName='Камера после звонка',demoIncomingName='',incomingMedia=false;
+window.setDemoIncomingName=v=>{if(typeof v==='string')demoIncomingName=v};
+window.setPostCallName=v=>{if(typeof v==='string')postCallName=v};
+window.setHallTimeout=v=>{if(Number.isInteger(v)&&v>=5&&v<=60)hallTimeout=v};
+if(location.hash==='#native-ringing'||location.hash==='#native-active'){s=DemoState.next(s,'incoming');if(location.hash==='#native-active')s=DemoState.next(s,'answer');s={...s,muted:true};}
+window.mediaStatus=function(v){if(/^direct_dimensions_[0-9]{2,4}x[0-9]{2,4}$/.test(v)){let next=v.split('_')[2];let changed=directDimensions!==next;directDimensions=next;render();if(changed&&(s.phase==='hall'||incomingMedia))resizePostCard();return}media=v;const failed=['error','offline','close_unknown','direct_finished','profile_missing','unverified_camera','notice_only'].includes(v);if(s.phase==='hall'&&directWaiting&&(v==='playing_direct'||failed)){directWaiting=false;if(!directInteracted)s={...s,deadline:Date.now()+hallTimeout*1000};}let retained=['reconnecting_frame','offline_frame','close_unknown_frame'].includes(v);document.body.classList.toggle('media-playing',v==='playing_direct'||retained);document.body.classList.toggle('retained-frame',retained);document.body.classList.toggle('reconnecting-frame',v==='reconnecting_frame');render()};
+const config={incoming:['Создать учебный вызов','answer','call'],openHall:['Камера после звонка','answer','call'],settings:['Настройки','', 'settings'],answer:['Ответить','answer','call'],end:['Завершить','end','call_end'],requestOpen:['Открыть…','warn','lock_open'],cancel:['Отмена','','close'],confirm:['Подтвердить ДЕМО','warn','check'],mute:['Без звука','','volume_off'],mic:['Микрофон','','mic'],speaker:['Динамик','','volume_up'],hide:['Скрыть','','expand_more'],show:['Показать вызов','','notifications'],closeHall:['Закрыть просмотр','end','close']};
+function nativeNav(reason){if(nativeTV)location.href='akvilondemo://'+reason}
+function closeNative(reason){nativeNav(reason)}
+function resizePostCard(){if((s.phase!=='hall'&&!incomingMedia)||!directDimensions)return;let dims=directDimensions.split('x').map(Number),ratio=dims[0]/dims[1];if(!(ratio>0))return;let maxW=window.innerWidth*.90,maxH=window.innerHeight*.89,w=Math.min(maxW,maxH*ratio),h=w/ratio,g=document.querySelector('.grid');g.style.left=((window.innerWidth-w)/2)+'px';g.style.top=((window.innerHeight-h)/2)+'px';g.style.right='auto';g.style.bottom='auto';g.style.width=w+'px';g.style.height=h+'px';let header=document.querySelector('header');header.style.top=(((window.innerHeight-h)/2)+h*.035)+'px';header.style.right=(((window.innerWidth-w)/2)+w*.04)+'px';let r=document.getElementById('frame').getBoundingClientRect();nativeNav('media-layout/'+[r.left,r.top,r.width,r.height,window.innerWidth,window.innerHeight].map(n=>Math.round(n)).join('/'))}
+window.startDemoIncoming=function(){if(!nativeTV||!['ringing','active'].includes(s.phase))return;incomingMedia=true;directDimensions='';media='preparing_direct';render();let r=document.getElementById('frame').getBoundingClientRect();nativeNav('media-incoming/'+[r.left,r.top,r.width,r.height,window.innerWidth,window.innerHeight].map(n=>Math.round(n)).join('/'))};
+function mediaHall(){let r=document.getElementById('frame').getBoundingClientRect();nativeNav('media-hall/'+[r.left,r.top,r.width,r.height,window.innerWidth,window.innerHeight].map(n=>Math.round(n)).join('/'))}
+function act(a){
+ if(a==='settings'){nativeNav('media-settings');return}
+ if(a==='openHall'){nativeNav('open-profile-hall');return}
+ const before=s.phase;s=DemoState.next(s,a);idx=0;render();
+ if(a==='hide')nativeNav('hide/'+before);
+ else if(a==='closeHall')nativeNav('close');
+ else if(a==='incoming')nativeNav('media-preload');
+ else if(s.phase==='hall'&&before!=='hall'){incomingMedia=false;directDimensions='';document.body.classList.remove('media-playing','retained-frame','reconnecting-frame');directWaiting=true;directInteracted=false;waitingSince=Date.now();media="preparing_direct";s={...s,deadline:null};render();mediaHall();}
+}
+function timerText(){
+ const t=document.getElementById('timer');t.hidden=s.phase!=='hall';document.getElementById('timerHint').hidden=s.phase!=='hall'||s.deadline===null||directInteracted;const ring=document.querySelector(".countdown-ring");if(ring){let hidden=s.phase!=="hall"||s.deadline===null||directInteracted;if(hidden)ring.setAttribute("hidden","");else ring.removeAttribute("hidden");let c=ring.querySelector("circle");if(!hidden)c.style.strokeDashoffset=String(295.31*(1-Math.max(0,Math.min(1,(s.deadline-Date.now())/(hallTimeout*1000)))));}
+ t.textContent=s.phase==='hall'?(s.deadline===null?(directWaiting?'Ожидаю первый кадр':'Таймер отменён · закрой вручную'):'Автозакрытие через '+Math.max(0,Math.ceil((s.deadline-Date.now())/1000))+' с'):'';
+}
+function render(){
+  document.body.classList.toggle('postcall',s.phase==='hall');document.body.classList.toggle('incoming-media',incomingMedia);
+  const titles={idle:['Ожидание вызова','Демонстрация интерфейса'],ringing:['Входящий вызов',''],active:['Входящий вызов',''],hall:[postCallName,'Прямой поток · только ТВ'],ended:['Просмотр завершён','Учебный сеанс закрыт']};
+  const item=s.hidden?['Вызов скрыт','Вызов остаётся активным']:titles[s.phase];
+  document.getElementById('title').textContent=item[0];document.getElementById('subtitle').textContent=item[1];document.getElementById('status').textContent=s.log;
+  document.getElementById('frame').style.visibility=s.hidden?'hidden':'visible';
+  document.getElementById('frameLabel').textContent=media==='playing_direct'?postCallName+' · прямое видео':media==='playing_synthetic'?'Синтетическое видео · не камера':media==='playing'?'Камера после звонка · видео':s.phase==='hall'?postCallName+' — поток не подключён':'Учебная картинка — не камера';
+  const messages={reconnecting_frame:'',offline_frame:'Офлайн',close_unknown_frame:'Требуется восстановление',notice_only:'Учебная проверка уведомления · видео отключено',offline:'Видео недоступно',close_unknown:'Сервер не подтвердил предыдущий сеанс',profile_missing:'Настрой подключение',unverified_camera:'Камера недоступна',unconfigured:'Видео: не подключено',configured:'Видео: доступ введён, не проверен',profile_saved:'',preparing_direct:'Подключение…',playing_direct:'',direct_finished:'Прямой сеанс завершён',backend_pending:'Прямой сервис ещё не проверен',invalid:'Видео: адрес отклонён',preparing:'Видео: подключение…',playing:'Видео: воспроизводится',playing_synthetic:'СИНТЕТИЧЕСКИЙ ТЕСТ · не камера',error:'Видео: недоступно'};
+  document.getElementById('mediaLine').textContent=messages[media]||messages.unconfigured;
+  if(media==='playing_direct'&&s.phase==='hall')document.getElementById('subtitle').textContent='Прямой поток · только ТВ';
+  if(media==='playing_synthetic'&&s.phase==='hall')document.getElementById('subtitle').textContent='Учебный видеосигнал · не камера';
+  
+  let main=document.getElementById('controls');main.replaceChildren();
+  const demoTop=document.getElementById('demoTop'),modeTag=document.getElementById('modeTag');
+  let actions=DemoState.actions(s);demoTop.hidden=!actions.includes('incoming')||s.confirm;
+  modeTag.hidden=!demoTop.hidden;modeTag.textContent=s.phase==='hall'?(media==='playing_direct'?'ПРЯМОЙ ПОТОК':media==='preparing_direct'?'ПОДКЛЮЧЕНИЕ':'КАМЕРА'):media==='playing_synthetic'?'ТЕСТ ВИДЕО':(incomingMedia&&demoIncomingName?demoIncomingName+' (демо)':'ЗВОНОК · ДЕМО');
+  demoTop.onclick=()=>act('incoming');
+  let active=main;let buttons=[];for(const a of actions){if(a==='incoming'){buttons.push(demoTop);continue}let b=document.createElement('button');const label=(a==='mute'||a==='speaker')&&s.muted?'Включить звук':a==='mic'?(s.micMuted?'Включить микрофон':'Выключить микрофон'):a==='end'&&s.phase==='ringing'?'Отклонить':config[a][0];b.textContent=label;b.setAttribute('aria-label',label);b.className=config[a][1];if(!s.confirm){b.textContent='';let ico=document.createElement('span');ico.className='ico';let icon=document.createElement('img');icon.alt='';icon.className='materialIcon';let glyph=a==='mic'?(s.micMuted?'mic_off':'mic'):(a==='mute'||a==='speaker')?(s.muted?'volume_off':'volume_up'):config[a][2];icon.src='icons/'+glyph+'.svg';ico.append(icon);if(a==='closeHall'){const ns='http://www.w3.org/2000/svg',ring=document.createElementNS(ns,'svg'),c=document.createElementNS(ns,'circle');ring.setAttribute('viewBox','0 0 100 100');ring.setAttribute('class','countdown-ring');ring.setAttribute('aria-hidden','true');c.setAttribute('cx','50');c.setAttribute('cy','50');c.setAttribute('r','47');c.setAttribute('stroke-dasharray','295.31');ring.append(c);ico.append(ring)}let lbl=document.createElement('span');lbl.className='lbl';lbl.textContent=label;b.append(ico);b.append(lbl)}b.onclick=()=>{s=DemoState.interact(s);act(a)};active.append(b);buttons.push(b)}
+  if(buttons.length)buttons[idx%=buttons.length].focus();
+  timerText();
+}
+window.startLiveHall=function(){directWaiting=true;directInteracted=false;directDimensions='';waitingSince=Date.now();media='preparing_direct';s={...DemoState.initial(),phase:'hall',deadline:null,log:'Просмотр выбранной камеры. Управление дверью отключено.'};idx=0;render();mediaHall()};
+window.tvKey=function(k){if(s.phase==='hall'){if(!directInteracted){directInteracted=true;nativeNav('extend-view')}s=DemoState.interact(s);timerText()}let options=DemoState.actions(s);if(k==='ArrowRight'||k==='ArrowDown'){idx=(idx+1)%options.length;render()}else if(k==='ArrowLeft'||k==='ArrowUp'){idx=(idx+options.length-1)%options.length;render()}else if(k==='Enter'){act(options[idx])}else if(k==='Escape'){if(s.phase==='hall')act('closeHall');else if(options.includes('hide'))act('hide');else closeNative('close')}};
+window.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Enter','Escape'].includes(e.key)){e.preventDefault();window.tvKey(e.key)}else if(s.phase==='hall'){if(!directInteracted){directInteracted=true;nativeNav('extend-view')}s=DemoState.interact(s);timerText()}});
+setInterval(()=>{if(s.phase==='hall'&&directWaiting&&waitingSince&&Date.now()-waitingSince>=15000){window.mediaStatus('offline')}let next=DemoState.tick(s);if(next!==s){s=next;idx=0;render();closeNative('close')}else timerText()},250);
+render();
+</script></body></html>
