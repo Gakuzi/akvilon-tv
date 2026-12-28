@@ -1,0 +1,16 @@
+name: Akvilon offline reference regression
+on:
+  push:
+    branches: [beta]
+  pull_request:
+    branches: [beta]
+permissions:
+  contents: read
+jobs:
+  deterministic-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay sanitized scenarios and prove old bugs fail
+        run: python3 qa/akvilon-tv-regression/run.py --prove-legacy-failure
