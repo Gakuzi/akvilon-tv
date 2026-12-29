@@ -3,6 +3,7 @@ import java.net.URI;
 import java.util.Objects;
 import java.util.regex.Pattern;
 public final class UpdatePolicy {
+ public static final boolean PUBLIC_STABLE_FEED=true;
  public static final String PACKAGE="ru.gosha.akvilontv.test";
  public static final String SIGNER="c219254eb24ad36de9ecabd38e8be226ad698e6195156b8103c88d60cf59356b";
  public static final long MAX_APK=64L*1024*1024;

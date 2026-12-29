@@ -1,0 +1,124 @@
+name: Владелец — проверка кандидата выпуска
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Канал, выбранный владельцем
+        required: true
+        type: choice
+        options: [stable, beta, dev]
+      candidate_sha:
+        description: Точный 40-символьный SHA проверенного commit
+        required: true
+        type: string
+      release_tag:
+        description: Версия (vX.Y.Z, vX.Y.Z-beta.N, vX.Y.Z-dev.N)
+        required: true
+        type: string
+      version_code:
+        description: Следующий глобальный Android versionCode
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: akvilon-owner-candidate
+  cancel-in-progress: false
+jobs:
+  verify:
+    # Only the actual repository owner can run/re-run this candidate workflow.
+    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Validate owner inputs before checkout
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          SHA: ${{ inputs.candidate_sha }}
+          TAG: ${{ inputs.release_tag }}
+          CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CODE" =~ ^[1-9][0-9]{0,8}$ ]]
+          case "$CHANNEL" in
+            stable) [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]];;
+            beta) [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[1-9][0-9]*$ ]];;
+            dev) [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-dev\.[1-9][0-9]*$ ]];;
+            *) exit 1;;
+          esac
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          cmdline-tools-version: '15859902'
+          packages: ''
+      - name: Exact candidate, approved branch and global version floor
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          SHA: ${{ inputs.candidate_sha }}
+          CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          case "$CHANNEL" in stable) branch=main;; beta) branch=beta;; dev) branch=dev;; *) exit 1;; esac
+          git show-ref --verify --quiet "refs/remotes/origin/$branch"
+          # Must be the exact owner-reviewed branch tip, not an arbitrary commit.
+          test "$(git rev-parse "refs/remotes/origin/$branch")" = "$SHA"
+          test -f release-version-history.tsv
+          test -s release-version-history.tsv
+          awk -F '\t' -v code="$CODE" 'NF<3 || $1 !~ /^[0-9]+$/ || $1 >= code {bad=1} END{exit bad}' release-version-history.tsv
+          test "$CODE" = "$(cat release-version-code.txt)"
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          gradle --version | grep -qx "Gradle 8.9"
+      - name: Проверка исходников и unsigned сборка
+        env:
+          CODE: ${{ inputs.version_code }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          python3 ci/privacy_gate.py --self-test
+          python3 ci/privacy_gate.py
+          mkdir -p "$RUNNER_TEMP/policy"
+          javac -d "$RUNNER_TEMP/policy" app/src/main/java/ru/gosha/akvilontv/update/UpdatePolicy.java app/src/main/java/ru/gosha/akvilontv/update/UpdateIdleState.java app/src/main/java/ru/gosha/akvilontv/Base64Compat.java tests/updater/*.java
+          java -cp "$RUNNER_TEMP/policy" UpdatePolicyTest
+          java -cp "$RUNNER_TEMP/policy" UpdateIdleStateTest
+          java -cp "$RUNNER_TEMP/policy" ru.gosha.akvilontv.Base64CompatTest
+          node tests/drawer_navigation.test.js
+          node tests/layout_geometry.test.js
+          node tests/state.test.js
+          python3 tests/launcher/validate_assets.py
+          bash shared/update-notice/tests/run-host-tests.sh "$(pwd)/app/src/main/java/ru/gosha/update"
+          gradle --no-daemon --dependency-verification strict -PreleaseVersionCode="$CODE" -PreleaseVersionName="${TAG#v}" clean test lint assembleRelease
+          git diff --exit-code -- app/gradle.lockfile gradle/verification-metadata.xml
+      - name: Русский отчёт — только проверка, без публикации
+        env:
+          CODE: ${{ inputs.version_code }}
+          TAG: ${{ inputs.release_tag }}
+          SHA: ${{ inputs.candidate_sha }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          test -f "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" | grep -F "package: name='ru.gosha.akvilontv.test' versionCode='$CODE' versionName='${TAG#v}'"
+          {
+            echo '## Кандидат проверен, НЕ выпущен'
+            echo "- Канал, выбранный владельцем: $CHANNEL"
+            echo "- Точный исходный SHA: $SHA"
+            echo "- Версия: $TAG (code $CODE)"
+            echo "- SHA256 unsigned APK: $(sha256sum "$apk" | cut -d' ' -f1)"
+            echo '- Подпись и выпуск требуют отдельного решения владельца. Старый `.test` signer не восстановлен.'
+            echo '- APK не загружен, release не создан, ничего не опубликовано.'
+          } >> "$GITHUB_STEP_SUMMARY"

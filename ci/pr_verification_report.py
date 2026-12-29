@@ -11,7 +11,7 @@ def row(name,value):return f"| {name} | {value} |"
 def evidence(v):return str(v) if v is not None else "нет подтверждения"
 def report(args):
  privacy=read(args.privacy_log); tests=read(args.tests_log); build=read(args.build_log)
- checks=[("Политика обновления",count(tests,r"PASS (\d+) policy cases")),("Охрана паузы/сеансов",count(tests,r"PASS (\d+) independent idle gate cases")),("Base64 Android API23",count(tests,r"PASS (\d+) Base64 API23 compatibility cases"))]
+ checks=[("Политика обновления",count(tests,r"PASS (\d+) policy cases")),("Охрана паузы/сеансов",count(tests,r"PASS (\d+) independent idle gate cases")),("Base64 Android API23",count(tests,r"PASS (\d+) Base64 API23 compatibility cases")),("Политика тихих уведомлений",count(tests,r"PASS (\d+) notice policy cases")),("Локальные HTTPS проверки уведомлений",count(tests,r"PASS (\d+) actual HTTPS feed assertions including metadata screen/call cancellation"))]
  scan=count(privacy,r"privacy gate: (\d+) finding\(s\)");selftest=count(privacy,r"PASS (\d+) privacy scan fixtures")
  js=[("Навигация каталога","PASS all69 drawer local arrows" in tests),("Раскладка камер","PASS all1..4 tiles" in tests),("Учебный домофон","PASS: mute/hide preserve call" in tests)]
  errors=warnings=None; findings=[]
@@ -26,7 +26,7 @@ def report(args):
     findings.append((i.get("id","lint"),f,loc.get("line","?") if loc is not None else "?"))
   except (ET.ParseError,OSError):pass
  assembled=bool(args.apk and pathlib.Path(args.apk).is_file()); successful="BUILD SUCCESSFUL" in build
- valid=args.privacy=="success" and scan==0 and selftest is not None and selftest>=10 and args.tests=="success" and all(v is not None and v>=minimum for (_,v),minimum in zip(checks,(30,17,527))) and all(v for _,v in js) and args.build=="success" and successful and errors==0 and assembled
+ valid=args.privacy=="success" and scan==0 and selftest is not None and selftest>=10 and args.tests=="success" and all(v is not None and v>=minimum for (_,v),minimum in zip(checks,(30,17,527,49,26))) and all(v for _,v in js) and "PASS Android notice SDK compile and icon resource" in tests and args.build=="success" and successful and errors==0 and assembled
  repo=os.getenv("GITHUB_REPOSITORY","Gakuzi/akvilon-tv");sha=os.getenv("GITHUB_SHA","");run=os.getenv("GITHUB_RUN_ID","")
  lines=["# Проверка перед слиянием","",("**✅ Автоматические проверки прошли.**" if valid else "**❌ Проверки не завершены успешно. Слияние не готово.**"),""]
  if sha:lines.append(f"- [Точный проверенный коммит](https://github.com/{repo}/commit/{sha})")

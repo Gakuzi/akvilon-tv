@@ -50,7 +50,13 @@ jobs:
           java -cp "$RUNNER_TEMP/policy" ru.gosha.akvilontv.Base64CompatTest &&
           node tests/drawer_navigation.test.js &&
           node tests/layout_geometry.test.js &&
-          node tests/state.test.js
+          node tests/state.test.js &&
+          python3 tests/launcher/validate_assets.py &&
+          bash shared/update-notice/tests/run-host-tests.sh "$(pwd)/app/src/main/java/ru/gosha/update" &&
+          mkdir -p "$RUNNER_TEMP/notice-classes" &&
+          javac -source 8 -target 8 -cp "$ANDROID_HOME/platforms/android-35/android.jar" -d "$RUNNER_TEMP/notice-classes" app/src/main/java/ru/gosha/update/ReleaseContract.java app/src/main/java/ru/gosha/update/AndroidReleaseVerifier.java shared/update-notice/src/ru/gosha/update/*.java &&
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" compile --dir shared/update-notice/res -o "$RUNNER_TEMP/notice-resources.zip" &&
+          echo 'PASS Android notice SDK compile and icon resource'
           } 2>&1 | tee "$RUNNER_TEMP/akvilon-tests.log"
       - name: Build unsigned with reviewed dependency lock and strict verification
         id: build

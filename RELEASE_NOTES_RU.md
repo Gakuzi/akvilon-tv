@@ -1,3 +1,25 @@
+# Кандидат 0.7.36-beta.1 (code47) — только черновой PR
+
+## Что изменено
+- Название переносимого клиента: «Аквилон InHome · бета». Отдельные адаптивные/обычные иконки и Android TV banner, карточка «О приложении» с фактической версией и QR, экран обновлений с фокусом пульта.
+- Каналы Stable/Beta/Dev. Стабильный по умолчанию, опубликованный подписанный GitHub stable допустим только для совпадающего package/signer. Закрытые Beta/Dev требуют разрешённого сервера; открытые исторические prerelease не выдаются за закрытую beta.
+- Защищённое подключение в один клик без ручного ввода адреса/кода после отдельной настройки fixed public feed при сборке (`releaseFeedOrigin`); без неё Beta/Dev недоступны, никаких владельческих URL в публичном исходнике. Pending/denied/expired честные статусы. Публичный `.test` и приватная владельческая сборка имеют независимые package и не заменяют друг друга.
+
+## Что добавлено
+- `gosha-release-v2`: detached RSA/ECDSA manifest signature, exact package/repo/cert/channel, strictly higher versionCode, minSdk/ABI/SHA256/size, повторная проверка перед штатным PackageInstaller. P256 AndroidKeyStore pairing + AES-GCM scoped credential, ни одного GitHub токена на устройстве.
+- Общий source-only модуль тихого уведомления и JobScheduler для следующей интеграции (`shared/update-notice`, пока **не активирован в APK**). 49 policy +26 local HTTPS fixture tests, SDK35 compile/icon AAPT2. Без пробуждения экрана, автоустановки, звука, захвата пульта.
+- Owner-only ручная workflow проверки точного SHA/канала/глобального versionCode. Только unsigned сборка и отчёт, ни один push/PR/agent или CI job не создаёт или публикует release/AПK. Signing и публикация — отдельное решение владельца.
+
+## Что исправлено
+- Metadata check больше не требует остановки обычного просмотра; real call/profile/reset/maintenance остаются gate, загрузка/установка строго после завершения потоков и явного действия. Не показывать fake «актуально» или «установлено».
+- Последовательность channel и nonce, entitlement/expiry, no downgrade, повторная проверка APK. Никакой скрытой замены старого `.test` signer.
+
+## Фактические тесты
+SDK35 AAPT2/ECJ/D8/zipalign, `.test47` unsigned SHA256 `3018987df7bb7c2c670520e4d2bd79ebbf6168dc661ecc3227c35fee83919c52`; 30 update policy, 17 idle +10 metadata, 527 Base64, 3 JS suites, 5 icon assertions, 49 notice policy, 26 actual loopback HTTPS network assertions, privacy gate 11 fixtures и 0 findings на reviewed tree. Gradle CI для данного exact commit ещё не запущена; физические TV уведомления, закрытая регистрация этого package, настоящие вызовы/голос/дверь не подтверждены. Старый `.test` постоянный signer не восстановлен; новый APK не подписан/не выпущен. Перед merge и release необходимо фактическое CI и owner review.
+
+---
+## История прежнего этапа beta2 (описание прошлого, не текущая политика)
+
 # Кандидат автообновления на базе beta2 — не релиз
 
 ## Что изменено

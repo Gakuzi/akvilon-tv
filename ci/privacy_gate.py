@@ -7,6 +7,7 @@ PATTERNS = {
  "aws-access-key": re.compile(rb"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
  "private-network-ip": re.compile(rb"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2[0-9]|3[01])\.\d{1,3}\.\d{1,3})\b"),
  "local-user-path": re.compile(rb"/(?:Users|home)/[A-Za-z0-9_.-]+/"),
+ "private-mcp-gateway": re.compile(rb"https?://mcp-[A-Za-z0-9-]+\.[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
  "jwt-literal": re.compile(rb"\beyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\b"),
 }
 DENY_SUFFIX={".apk",".dex",".aab",".jks",".keystore",".p12",".pfx",".ppk"}
@@ -31,7 +32,8 @@ def self_test():
  assert scan("x.txt",b"10."+b"1.2.3")==["private-network-ip"]
  assert scan("x.txt",b"/Users/"+b"example/secret")==["local-user-path"]
  assert scan("fixture.txt",b"192.0.2.1 127.0.0.1")==[]
- print("PASS 10 privacy scan fixtures")
+ assert scan("x.txt",b"https://"+b"mcp-"+b"example.example.invalid")==["private-mcp-gateway"]
+ print("PASS 11 privacy scan fixtures")
 def main():
  if "--self-test" in sys.argv:self_test();return 0
  paths=subprocess.check_output(["git","ls-files","-z"]).decode("utf-8").split("\0");bad=[]

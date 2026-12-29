@@ -1,15 +1,22 @@
 plugins { id 'com.android.application' }
+// Public source never discloses an owner service. A reviewed public feed may be pinned at build time.
+def publicReleaseFeedOrigin = providers.gradleProperty('releaseFeedOrigin').orElse('').get()
+if (publicReleaseFeedOrigin && !(publicReleaseFeedOrigin ==~ /https:\/\/[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+/)) {
+    throw new GradleException('releaseFeedOrigin must be an approved canonical HTTPS DNS origin without a path')
+}
 android {
     namespace 'ru.gosha.akvilontv'
     compileSdk 35
+    buildFeatures { buildConfig true }
     buildToolsVersion "35.0.0"
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     defaultConfig {
         applicationId 'ru.gosha.akvilontv.test'
+        buildConfigField 'String', 'RELEASE_FEED_ORIGIN', '"' + publicReleaseFeedOrigin + '"'
         minSdk 23
         targetSdk 30
-        versionCode providers.gradleProperty('releaseVersionCode').map { it.toInteger() }.getOrElse(45)
-        versionName providers.gradleProperty('releaseVersionName').getOrElse('0.7.35-test-beta2-updater-candidate')
+        versionCode providers.gradleProperty('releaseVersionCode').map { it.toInteger() }.getOrElse(47)
+        versionName providers.gradleProperty('releaseVersionName').getOrElse('0.7.36-beta.1')
     }
 }
 
