@@ -76,8 +76,8 @@ final class CameraTilePool {
         active=new DirectHallPlayer(context,root,v->{if(!v.startsWith("direct_dimensions_"))states.put(t.id,v);if("direct_finished".equals(v)&&!DirectCameraClient.hasUncertainSession()&&!ProfileStore.guard(context).getBoolean("uncertain",false))locked=false;status.status(t.id,v);},thumb);
         active.display(profile,t.id,t.x,t.y,t.w,t.h,false,true);
     }
-    void stopForOverlay(java.util.function.Consumer<Boolean> done){stopAll();awaitIdle(android.os.SystemClock.elapsedRealtime()+10000L,done);}
-    private void awaitIdle(long deadline,java.util.function.Consumer<Boolean> done){if(!closing&&active==null&&DirectCameraClient.activeProductionSessions()==0){done.accept(!uncertain());return;}if(android.os.SystemClock.elapsedRealtime()>=deadline){done.accept(false);return;}main.postDelayed(()->awaitIdle(deadline,done),100);}
+    void stopForOverlay(CompatConsumer<Boolean> done){stopAll();awaitIdle(android.os.SystemClock.elapsedRealtime()+10000L,done);}
+    private void awaitIdle(long deadline,CompatConsumer<Boolean> done){if(!closing&&active==null&&DirectCameraClient.activeProductionSessions()==0){done.accept(!uncertain());return;}if(android.os.SystemClock.elapsedRealtime()>=deadline){done.accept(false);return;}main.postDelayed(()->awaitIdle(deadline,done),100);}
     void hideForGrid(){manualViewing=false;cancelPendingRecovery();if(active!=null)active.hideUntilLayout();}
     void stopAll(){manualViewing=false;cancelPendingRecovery();cancelPreview();if(active!=null)active.hideUntilLayout();desired=null;desiredProfile=null;applyDesired();}
 }

@@ -14,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -400,7 +399,7 @@ public final class DirectCameraClient {
         byte[] sps=null,pps=null;
         for(String x:sprop.split(",",-1)){
             if(x.isEmpty())continue;byte[] n;
-            try{n=Base64.getDecoder().decode(x);}catch(Exception e){throw new Blocked("sprop_invalid");}
+            try{n=Base64Compat.decode(x);}catch(Exception e){throw new Blocked("sprop_invalid");}
             need(n.length>=1&&n.length<=32768,"sprop_invalid");int t=n[0]&31;
             need(t==7||t==8,"sprop_invalid");if(t==7)sps=n;else pps=n;
         }

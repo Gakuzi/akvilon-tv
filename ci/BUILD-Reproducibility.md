@@ -11,3 +11,6 @@
 Первый фактический GitHub build-check остановился до компиляции: sdkmanager отсутствовал на runner. Gradle 8.9 provision прошёл; offline reference CI success. Исправление: pinned android-actions/setup-android v4.0.4 (be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd), затем точная установка SDK35/build-tools35.0.0. Повторный запуск ещё не подтверждён.
 
 Повторный фактический Gradle run: SDK setup, Java/JS unit policy и native Android Java compilation прошли, lintDebug заблокировал сборку (19 errors/35 warnings, первый NewApi Consumer.accept при minSdk23). Не отключаем lint; добавлен экспорт только обезличенного lint/lock отчёта даже при ошибке для точного исправления. APK и ключи не экспортируются.
+
+### Исправления по полному отчёту Android lint
+17 нарушений API23: собственный CompatConsumer, Map fallback, атомарный ConcurrentHashMap putIfAbsent, чистый RFC4648 Base64 decoder. 527 тестов Base64 против JDK, 30 policy, 17 idle, 19 catalogue, 8 setup, AU queue, 3 JS suites — PASS локально; полный Java compile 52 исходников. Убран hardcoded debuggable, AGP release по умолчанию false. Единственное точечное исключение ExpiredTargetSdkVersion относится к требованиям Google Play, через который проект не распространяется; minSdk23 и targetSdk30 не изменены, все остальные lint checks активны. Новый Gradle run ожидается; нового выпуска нет.

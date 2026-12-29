@@ -35,9 +35,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/policy"
-          javac -d "$RUNNER_TEMP/policy" app/src/main/java/ru/gosha/akvilontv/update/UpdatePolicy.java app/src/main/java/ru/gosha/akvilontv/update/UpdateIdleState.java tests/updater/*.java
+          javac -d "$RUNNER_TEMP/policy" app/src/main/java/ru/gosha/akvilontv/update/UpdatePolicy.java app/src/main/java/ru/gosha/akvilontv/update/UpdateIdleState.java app/src/main/java/ru/gosha/akvilontv/Base64Compat.java tests/updater/*.java
           java -cp "$RUNNER_TEMP/policy" UpdatePolicyTest
           java -cp "$RUNNER_TEMP/policy" UpdateIdleStateTest
+          java -cp "$RUNNER_TEMP/policy" ru.gosha.akvilontv.Base64CompatTest
           node tests/drawer_navigation.test.js
           node tests/layout_geometry.test.js
           node tests/state.test.js

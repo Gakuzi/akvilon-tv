@@ -69,7 +69,7 @@ final class DirectHallPlayer {
         new Thread(()->decode(s),"akvilon-avc-decoder").start();
     }
     private void produce(CleverProfile profile,Session s){
-        ReentrantLock lock=LOCKS.computeIfAbsent(s.id,k->new ReentrantLock(true));boolean locked=false;try{
+        ReentrantLock lock=LOCKS.get(s.id);if(lock==null){ReentrantLock created=new ReentrantLock(true);ReentrantLock prior=LOCKS.putIfAbsent(s.id,created);lock=prior==null?created:prior;}boolean locked=false;try{
             locked=lock.tryLock(5,TimeUnit.SECONDS);if(!ProfileStore.baseAliasAvailable(context)){s.cleanClose=true;post(s,"close_unknown");return;}if(ProfileStore.guard(context).getBoolean("uncertain",false))DirectCameraClient.markUncertainSession();if(!locked||s.stopped.get()||(QUARANTINED.contains(s.id)||DirectCameraClient.hasUncertainSession())&&!(s.recovery&&DirectCameraClient.recoveryPermitted(s.id)))throw new IllegalStateException();
             int retries=0,attempts=0;DirectCameraClient.Result result;
             do{
@@ -214,7 +214,7 @@ final class DirectHallPlayer {
     boolean locallyFinished(){Session s=current;return s!=null&&s.closed.getCount()==0;}
     Bitmap detachRetainedFrame(){Session s=current;if(s==null)return null;if(s.frame==null&&s.rendered.get())snapshot(s);Bitmap result=s.frame;s.frame=null;if(s.frozenView!=null){s.frozenView.setImageDrawable(null);s.frozenView.setVisibility(View.GONE);}return result;}
     void extend(){Session s=current;if(s!=null)s.continuous=true;}
-    void stopAndThen(java.util.function.Consumer<Boolean> after){
+    void stopAndThen(CompatConsumer<Boolean> after){
         Session s=current;current=null;
         if(s==null){s=closingSession;if(s==null){if(after!=null)after.accept(!DirectCameraClient.hasUncertainSession());return;}}
         else{closingSession=s;requestStop(s);s.surfaceReady.countDown();s.descriptor.countDown();s.queue.clear();if(s.frozenView!=null)s.frozenView.setImageDrawable(null);if(s.slot!=null)root.removeView(s.slot);if(s.frame!=null){s.frame.recycle();s.frame=null;}}

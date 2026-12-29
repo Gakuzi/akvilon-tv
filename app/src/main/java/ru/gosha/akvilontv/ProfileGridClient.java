@@ -63,6 +63,7 @@ public final class ProfileGridClient {
   final int slot;final DirectCameraClient.Callback callback;final long dueNs;
   Rearm(int s,DirectCameraClient.Callback c,long due){slot=s;callback=c;dueNs=due;}
  }
+ private static <K,V> V valueOr(Map<K,V> map,K key,V fallback){V value=map.get(key);return value!=null||map.containsKey(key)?value:fallback;}
  public static final class Group {
   final GuardStore guard;final Observer observer;
   final AtomicBoolean stop=new AtomicBoolean();
@@ -75,26 +76,26 @@ public final class ProfileGridClient {
   private final Set<Integer> eligible=new HashSet<>();
   private final Map<Integer,Rearm> queued=new HashMap<>();
   private synchronized void transition(int slot,SlotLifecycle next,boolean canRearm){
-   lifecycle.put(slot,next);revisions.put(slot,revisions.getOrDefault(slot,0L)+1L);
+   lifecycle.put(slot,next);revisions.put(slot,valueOr(revisions,slot,0L)+1L);
    if(canRearm)eligible.add(slot);else eligible.remove(slot);
    if(next==SlotLifecycle.CLOSED_CLEAN||next==SlotLifecycle.SKIPPED_NO_OPEN)endedNs.put(slot,System.nanoTime());
   }
   public synchronized SlotState slotState(int slot){
    if(slot<1||slot>MAX_SLOTS)throw new IllegalArgumentException("slot");
-   SlotLifecycle l=lifecycle.getOrDefault(slot,SlotLifecycle.NEW);
-   long end=endedNs.getOrDefault(slot,0L);
+   SlotLifecycle l=valueOr(lifecycle,slot,SlotLifecycle.NEW);
+   long end=valueOr(endedNs,slot,0L);
    long wait=end==0?0:Math.max(0,(end+rearmCooldownMs(slot)*1000000L-System.nanoTime())/1000000L);
-   return new SlotState(l,revisions.getOrDefault(slot,0L),wait,running&&!stop.get()&&!rearmUsed.contains(slot)&&eligible.contains(slot)&&!blocked(slot));
+   return new SlotState(l,valueOr(revisions,slot,0L),wait,running&&!stop.get()&&!rearmUsed.contains(slot)&&eligible.contains(slot)&&!blocked(slot));
   }
   private long fixtureCooldownMs=-1;
   private long rearmCooldownMs(int slot){return fixtureCooldownMs>=0?fixtureCooldownMs:20000L+500L*(slot-1);}
   /** Explicit same-slot same-camera rearm; new callback for new decoder surface.
    * Profile is never supplied by this call, and cannot be changed in the group. */
   public synchronized boolean requestRearm(int slot,String exactCamera,long expectedGeneration,DirectCameraClient.Callback callback,boolean ownerAuthorized){
-   if(!ownerAuthorized||callback==null||!running||finished||stop.get()||!knownCamera.containsKey(slot)||!knownCamera.get(slot).equals(exactCamera)||revisions.getOrDefault(slot,0L)!=expectedGeneration||
+   if(!ownerAuthorized||callback==null||!running||finished||stop.get()||!knownCamera.containsKey(slot)||!knownCamera.get(slot).equals(exactCamera)||valueOr(revisions,slot,0L)!=expectedGeneration||
        !eligible.contains(slot)||rearmUsed.contains(slot)||activeStops.containsKey(slot)||queued.containsKey(slot)||blocked(slot)||activeStops.isEmpty())return false;
    SlotLifecycle l=lifecycle.get(slot);if(l!=SlotLifecycle.CLOSED_CLEAN&&l!=SlotLifecycle.SKIPPED_NO_OPEN)return false;
-   long due=Math.max(System.nanoTime(),endedNs.getOrDefault(slot,System.nanoTime())+rearmCooldownMs(slot)*1000000L);
+   long due=Math.max(System.nanoTime(),valueOr(endedNs,slot,System.nanoTime())+rearmCooldownMs(slot)*1000000L);
    rearmUsed.add(slot);stoppedSlots.remove(slot);queued.put(slot,new Rearm(slot,callback,due));transition(slot,SlotLifecycle.REARM_QUEUED,false);return true;
   }
   private synchronized Rearm pollRearm(){
