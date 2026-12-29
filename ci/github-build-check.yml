@@ -19,6 +19,11 @@ jobs:
         with:
           gradle-version: '8.9'
           cache-disabled: true
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          cmdline-tools-version: '15859902'
+          packages: ''
       - name: Pin Android SDK and Gradle version
         run: |
           set -euo pipefail
