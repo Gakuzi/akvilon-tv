@@ -42,10 +42,13 @@ jobs:
           node tests/drawer_navigation.test.js
           node tests/layout_geometry.test.js
           node tests/state.test.js
-      - name: Build unsigned and generate lock/verification candidates for review
+      - name: Build unsigned with reviewed dependency lock and strict verification
         run: |
           set -euo pipefail
-          gradle --no-daemon --write-locks --write-verification-metadata sha256 clean test lint assembleRelease
+          test -f app/gradle.lockfile
+          test -f gradle/verification-metadata.xml
+          gradle --no-daemon --dependency-verification strict clean test lint assembleRelease
+          git diff --exit-code -- app/gradle.lockfile gradle/verification-metadata.xml
           test -f app/build/outputs/apk/release/app-release-unsigned.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
