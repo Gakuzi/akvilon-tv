@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Independent APK distributed outside Google Play; Play Store target deadline does not apply.
+         Keep target30 pending separate Android behavior migration. All other lint checks remain enabled. -->
+    <issue id="ExpiredTargetSdkVersion" severity="ignore"/>
+</lint>

@@ -1,9 +1,9 @@
 name: Akvilon offline reference regression
 on:
   push:
-    branches: [beta]
+    branches: [main, beta]
   pull_request:
-    branches: [beta]
+    branches: [main, beta]
 permissions:
   contents: read
 jobs:

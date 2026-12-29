@@ -1,0 +1,2 @@
+package ru.gosha.akvilontv;
+final class InterruptedRecoveryEvidence {private InterruptedRecoveryEvidence(){} static String tag(CleverProfile p){try{byte[] h=java.security.MessageDigest.getInstance("SHA-256").digest((p.device+"|"+p.server).getBytes(java.nio.charset.StandardCharsets.US_ASCII));StringBuilder b=new StringBuilder();for(byte v:h)b.append(String.format(java.util.Locale.ROOT,"%02x",v&255));return b.toString();}catch(Exception x){return null;}}}

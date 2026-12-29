@@ -1,0 +1,62 @@
+name: Portable Android build check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          cmdline-tools-version: '15859902'
+          packages: ''
+      - name: Pin Android SDK and Gradle version
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          gradle --version | grep -qx "Gradle 8.9"
+      - name: Unit policy and existing UI tests
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/policy"
+          javac -d "$RUNNER_TEMP/policy" app/src/main/java/ru/gosha/akvilontv/update/UpdatePolicy.java app/src/main/java/ru/gosha/akvilontv/update/UpdateIdleState.java app/src/main/java/ru/gosha/akvilontv/Base64Compat.java tests/updater/*.java
+          java -cp "$RUNNER_TEMP/policy" UpdatePolicyTest
+          java -cp "$RUNNER_TEMP/policy" UpdateIdleStateTest
+          java -cp "$RUNNER_TEMP/policy" ru.gosha.akvilontv.Base64CompatTest
+          node tests/drawer_navigation.test.js
+          node tests/layout_geometry.test.js
+          node tests/state.test.js
+      - name: Build unsigned with reviewed dependency lock and strict verification
+        run: |
+          set -euo pipefail
+          test -f app/gradle.lockfile
+          test -f gradle/verification-metadata.xml
+          gradle --no-daemon --dependency-verification strict clean test lint assembleRelease
+          git diff --exit-code -- app/gradle.lockfile gradle/verification-metadata.xml
+          test -f app/build/outputs/apk/release/app-release-unsigned.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: dependency-and-lint-review
+          path: |
+            app/gradle.lockfile
+            gradle/verification-metadata.xml
+            app/build/reports/lint-results-debug.xml
+            app/build/reports/lint-results-release.xml
+            app/build/intermediates/lint_intermediate_text_report/**/lint-results*.txt
+          if-no-files-found: error
+          retention-days: 7

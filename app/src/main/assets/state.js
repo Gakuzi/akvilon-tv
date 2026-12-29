@@ -2,7 +2,6 @@
   'use strict';
   function initial(){return {phase:'idle',confirm:false,hidden:false,muted:false,micMuted:false,deadline:null,log:'Ожидание учебного события',openCount:0};}
   function actions(s){
-    if(s.confirm)return ['cancel','confirm'];
     if(s.hidden)return ['show'];
     if(s.phase==='idle'||s.phase==='ended')return ['incoming','openHall','settings'];
     if(s.phase==='ringing')return ['answer','mute','hide','end'];
@@ -26,9 +25,7 @@
       case 'settings': return s;
       case 'show': return {...s,hidden:false,log:'ДЕМО: окно восстановлено. Звук остаётся выключенным.'};
       case 'end': return hall(s,now,s.phase==='ringing'?'ДЕМО: вызов отклонён':'ДЕМО: разговор завершён');
-      case 'requestOpen': return {...s,confirm:true,log:'Требуется подтверждение владельцем'};
-      case 'cancel': return {...s,confirm:false,log:'ДЕМО: открытие отменено'};
-      case 'confirm': return hall({...s,openCount:s.openCount+1},now,'ДЕМО: открытие подтверждено. Реальный замок не управляется.');
+      case 'requestOpen': return hall({...s,openCount:s.openCount+1},now,'ДЕМО: выбран значок двери. Реальный замок не управляется.');
       case 'closeHall': return {...s,phase:'ended',deadline:null,log:'ДЕМО: просмотр закрыт вручную'};
       default:return s;
     }

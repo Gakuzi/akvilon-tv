@@ -1,0 +1,5 @@
+# Устаревший шаблон снят. Активируемый владельцем вариант находится в
+# .github/workflows/owner-candidate-check.yml (workflow_dispatch, owner-only).
+# Он НЕ создаёт release, НЕ публикует и НЕ загружает APK. Подписание в CI
+# нельзя включать до отдельной авторизации защищённой постоянной identity.
+# Это только документированный указатель, не GitHub Actions workflow.

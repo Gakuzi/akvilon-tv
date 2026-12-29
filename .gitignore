@@ -33,3 +33,7 @@ recordings/
 *.mp4
 *.m4a
 *.wav
+
+# Local Python test bytecode
+__pycache__/
+*.pyc

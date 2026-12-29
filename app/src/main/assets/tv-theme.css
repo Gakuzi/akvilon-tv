@@ -1,0 +1,53 @@
+/*
+ * inHome TV 1.2. The WebView wrapper sets --tv-unit to logical dp in CSS px.
+ * Default 1px fits viewport width=device-width on Android; for an external
+ * 960dp preview use --tv-unit with 100cqw/960. Phone page keeps its own
+ * responsive viewport, with same color roles and touch target min48 CSS px.
+ */
+:root {
+  --tv-unit: 1px; --tv-text-unit: var(--tv-unit);
+  --tv-bg:#101419; --tv-surface:#1B222A; --tv-raised:#24313B; --tv-line:#36424E;
+  --tv-text:#F4F7FA; --tv-secondary:#A9B5C2; --tv-focus:#68D8FF; --tv-focus-fill:#304858;
+  --tv-primary:#D9F4FF; --tv-primary-text:#11252F; --tv-positive:#57DF9B;
+  --tv-critical:#F77880; --tv-critical-fill:#6B2932; --tv-critical-focus-fill:#7C343B;
+  --tv-critical-text:#FFEDEF; --tv-disabled-fill:#222930; --tv-disabled-text:#77838F;
+  --tv-margin:calc(24 * var(--tv-unit)); --tv-pad:calc(16 * var(--tv-unit));
+  --tv-gap:calc(12 * var(--tv-unit)); --tv-gap-small:calc(8 * var(--tv-unit));
+  --tv-radius:calc(12 * var(--tv-unit)); --tv-ring:calc(3 * var(--tv-unit));
+}
+.tv-ui { font-family:Roboto,"Arial",sans-serif; color:var(--tv-text); background:var(--tv-bg); }
+.tv-root-title {font-size:calc(24*var(--tv-text-unit));line-height:calc(30*var(--tv-text-unit));font-weight:700;margin:0;}
+.tv-group-title{font-size:calc(20*var(--tv-text-unit));line-height:calc(26*var(--tv-text-unit));font-weight:700;margin:0;}
+.tv-modal-title{font-size:calc(22*var(--tv-text-unit));line-height:calc(28*var(--tv-text-unit));font-weight:700;margin:0;}
+.tv-body{font-size:calc(15*var(--tv-text-unit));line-height:calc(22*var(--tv-text-unit));font-weight:400;}
+.tv-caption{font-size:calc(12*var(--tv-text-unit));line-height:calc(16*var(--tv-text-unit));color:var(--tv-secondary);}
+.tv-panel{box-sizing:border-box;padding:var(--tv-pad);border:1px solid var(--tv-line);border-radius:var(--tv-radius);background:var(--tv-surface);}
+.tv-modal{box-sizing:border-box;width:min(calc(520*var(--tv-unit)),66%); max-width:100%;padding:var(--tv-pad);border:1px solid var(--tv-line);border-radius:var(--tv-radius);background:var(--tv-surface);display:flex;flex-direction:column;gap:var(--tv-gap);}
+.tv-actions{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:var(--tv-gap);}
+.tv-actions > .tv-action{flex:0 0 auto;}
+.tv-action,.tv-navrow{
+  box-sizing:border-box;
+  background:var(--tv-raised); color:var(--tv-text);
+  border:var(--tv-ring) solid transparent; border-radius:var(--tv-radius); background-clip:padding-box;
+  font-family:inherit; font-size:calc(14*var(--tv-text-unit)); line-height:calc(20*var(--tv-text-unit)); font-weight:600; text-transform:none;
+  padding:calc(8*var(--tv-unit)) calc(16*var(--tv-unit)); min-height:calc(48*var(--tv-unit));
+  outline:none; transform:none; box-shadow:none; transition:none;
+}
+.tv-action{display:inline-flex;align-items:center;justify-content:center;text-align:center;width:auto;min-width:calc(96*var(--tv-unit));max-width:calc(216*var(--tv-unit));white-space:normal;}
+.tv-navrow{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:var(--tv-gap);font-size:calc(15*var(--tv-text-unit));line-height:calc(22*var(--tv-text-unit));}
+.tv-action--primary{background:var(--tv-primary);color:var(--tv-primary-text);}
+.tv-action--critical{background:var(--tv-critical-fill);color:var(--tv-critical-text);}
+.tv-action:focus,.tv-action.focus,.tv-action[data-focus-active=true],
+.tv-navrow:focus,.tv-navrow.focus,.tv-navrow[data-focus-active=true]{border-color:var(--tv-focus);background:var(--tv-focus-fill);}
+.tv-action--primary:focus,.tv-action--primary.focus,.tv-action--primary[data-focus-active=true]{background:var(--tv-primary);}
+.tv-action--critical:focus,.tv-action--critical.focus,.tv-action--critical[data-focus-active=true]{background:var(--tv-critical-focus-fill);}
+.tv-action:disabled,.tv-action[aria-disabled=true],.tv-navrow:disabled,.tv-navrow[aria-disabled=true]{
+  background:var(--tv-disabled-fill);color:var(--tv-disabled-text);border-color:transparent;cursor:default;
+}
+.tv-action:active:not(:disabled),.tv-navrow:active:not(:disabled){filter:none;opacity:1;transform:none;}
+.tv-status--ok{color:var(--tv-positive)}.tv-status--error{color:var(--tv-critical)}
+/* TV D-pad routing via DOM focus; no :hover-only styles. Disable hidden modal
+ * background with inert and restore the trigger after dialog dismissal.
+ * Don't apply these settings action sizing rules to accepted round call
+ * controls or the existing camera grid / Home gear. */
+@media(max-width:600px){.tv-modal{width:calc(100% - 2*var(--tv-pad));}}
