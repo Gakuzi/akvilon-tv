@@ -9,3 +9,5 @@
 - No signed Actions artifact is accessible before publication. One protected job compiles, signs exact existing cert, creates draft only; owner manually reviews and publishes. Developer internal distribution never uses public workflow. Do not copy workflow to live directory until prerequisites/review. 
 
 Первый фактический GitHub build-check остановился до компиляции: sdkmanager отсутствовал на runner. Gradle 8.9 provision прошёл; offline reference CI success. Исправление: pinned android-actions/setup-android v4.0.4 (be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd), затем точная установка SDK35/build-tools35.0.0. Повторный запуск ещё не подтверждён.
+
+Повторный фактический Gradle run: SDK setup, Java/JS unit policy и native Android Java compilation прошли, lintDebug заблокировал сборку (19 errors/35 warnings, первый NewApi Consumer.accept при minSdk23). Не отключаем lint; добавлен экспорт только обезличенного lint/lock отчёта даже при ошибке для точного исправления. APK и ключи не экспортируются.
