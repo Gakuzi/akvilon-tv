@@ -1,8 +1,8 @@
 name: Portable Android build check
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/release-updater]
+  pull_request:
+    branches: [main, beta]
 permissions:
   contents: read
 jobs:
@@ -31,25 +31,45 @@ jobs:
           set -euo pipefail
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           gradle --version | grep -qx "Gradle 8.9"
+      - name: Проверка секретов и приватных маркеров
+        id: privacy
+        shell: bash
+        run: |
+          set -o pipefail
+          { python3 ci/privacy_gate.py --self-test && python3 ci/privacy_gate.py; } 2>&1 | tee "$RUNNER_TEMP/akvilon-privacy.log"
       - name: Unit policy and existing UI tests
+        id: tests
+        shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/policy"
-          javac -d "$RUNNER_TEMP/policy" app/src/main/java/ru/gosha/akvilontv/update/UpdatePolicy.java app/src/main/java/ru/gosha/akvilontv/update/UpdateIdleState.java app/src/main/java/ru/gosha/akvilontv/Base64Compat.java tests/updater/*.java
-          java -cp "$RUNNER_TEMP/policy" UpdatePolicyTest
-          java -cp "$RUNNER_TEMP/policy" UpdateIdleStateTest
-          java -cp "$RUNNER_TEMP/policy" ru.gosha.akvilontv.Base64CompatTest
-          node tests/drawer_navigation.test.js
-          node tests/layout_geometry.test.js
+          {
+          mkdir -p "$RUNNER_TEMP/policy" &&
+          javac -d "$RUNNER_TEMP/policy" app/src/main/java/ru/gosha/akvilontv/update/UpdatePolicy.java app/src/main/java/ru/gosha/akvilontv/update/UpdateIdleState.java app/src/main/java/ru/gosha/akvilontv/Base64Compat.java tests/updater/*.java &&
+          java -cp "$RUNNER_TEMP/policy" UpdatePolicyTest &&
+          java -cp "$RUNNER_TEMP/policy" UpdateIdleStateTest &&
+          java -cp "$RUNNER_TEMP/policy" ru.gosha.akvilontv.Base64CompatTest &&
+          node tests/drawer_navigation.test.js &&
+          node tests/layout_geometry.test.js &&
           node tests/state.test.js
+          } 2>&1 | tee "$RUNNER_TEMP/akvilon-tests.log"
       - name: Build unsigned with reviewed dependency lock and strict verification
+        id: build
+        shell: bash
         run: |
           set -euo pipefail
           test -f app/gradle.lockfile
           test -f gradle/verification-metadata.xml
-          gradle --no-daemon --dependency-verification strict clean test lint assembleRelease
+          gradle --no-daemon --dependency-verification strict clean test lint assembleRelease 2>&1 | tee "$RUNNER_TEMP/akvilon-build.log"
           git diff --exit-code -- app/gradle.lockfile gradle/verification-metadata.xml
           test -f app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Русский отчёт по фактическим результатам
+        if: always()
+        env:
+          PRIVACY_OUTCOME: ${{ steps.privacy.outcome }}
+          TESTS_OUTCOME: ${{ steps.tests.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: |
+          python3 ci/pr_verification_report.py --privacy "$PRIVACY_OUTCOME" --tests "$TESTS_OUTCOME" --build "$BUILD_OUTCOME" --privacy-log "$RUNNER_TEMP/akvilon-privacy.log" --tests-log "$RUNNER_TEMP/akvilon-tests.log" --build-log "$RUNNER_TEMP/akvilon-build.log" --lint-xml app/build/reports/lint-results-debug.xml --apk app/build/outputs/apk/release/app-release-unsigned.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
