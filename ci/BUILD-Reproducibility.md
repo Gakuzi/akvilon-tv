@@ -1,0 +1,9 @@
+# Сборка и выпуск
+Проверенные первичные источники:
+- AGP 8.7.3: https://developer.android.com/build/releases/agp-8-7-0-release-notes (Gradle 8.9/JDK17/API35).
+- Gradle 8.9 SHA256 bin d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab, https://gradle.org/release-checksums/
+- Setup Gradle pinned af1da67850ed9a4cedd57bfd976089dd991e2582, официальный пример https://github.com/actions/starter-workflows/blob/main/ci/gradle.yml.
+- checkout/setup-java/upload-artifact SHA проверены по официальным GitHub tags v4.2.2/v4.7.1/v4.6.2. Дистрибутив Gradle 8.9 установлен setup-gradle, который проверяет опубликованный SHA. Gradle project uses fixed AGP 8.7.3, ZXing 3.5.3, compileSdk35/buildTools35.0.0, JDK17, dependency locks.
+- В текущем облачном окружении нет Gradle и javac, потому локальный полный compile выполнен ECJ Java 8, SDK35 android.jar; AAPT2/D8/zipalign из Android build-tools 34.0.0. Проверены точный package/version/manifest/no native libs, без подписи. Это не успешный Gradle или CI run и не утверждение побитовой воспроизводимости.
+- build-check manual workflow first creates only dependency-review lock and verification candidates, no APK artifact. Review dependencies and commit exact lock/verification XML before protected release job. Enable required reviewer/prevent self-approval in release-signing environment (verify plan supports), enroll existing release key only via explicit approved secure mechanism; never add key to Git. Global release-version-code.txt and immutable prior issuance TSV must be reviewed, code > all previous internal/beta/stable. CI will fail closed absent these prerequisites.
+- No signed Actions artifact is accessible before publication. One protected job compiles, signs exact existing cert, creates draft only; owner manually reviews and publishes. Developer internal distribution never uses public workflow. Do not copy workflow to live directory until prerequisites/review. 

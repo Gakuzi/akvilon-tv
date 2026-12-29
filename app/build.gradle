@@ -2,13 +2,19 @@ plugins { id 'com.android.application' }
 android {
     namespace 'ru.gosha.akvilontv'
     compileSdk 35
+    buildToolsVersion "35.0.0"
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     defaultConfig {
-        applicationId 'ru.gosha.akvilontv.preview'
+        applicationId 'ru.gosha.akvilontv.test'
         minSdk 23
         targetSdk 30
-        versionCode 1
-        versionName '0.7.6-preview'
+        versionCode providers.gradleProperty('releaseVersionCode').map { it.toInteger() }.getOrElse(45)
+        versionName providers.gradleProperty('releaseVersionName').getOrElse('0.7.35-test-beta2-updater-candidate')
     }
 }
 
 
+
+dependencies { implementation "com.google.zxing:core:3.5.3" }
+
+dependencyLocking { lockAllConfigurations() }

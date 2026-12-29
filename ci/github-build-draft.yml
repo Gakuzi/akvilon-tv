@@ -1,0 +1,130 @@
+# TEMPLATE ONLY: enable after clean portable Gradle project and wrapper are committed.
+name: Build signed candidate and prepare draft
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [stable, beta]
+        required: true
+      tag:
+        type: string
+        required: true
+      version_code:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: akvilon-release-global-version
+  cancel-in-progress: false
+jobs:
+  build-sign-draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release-signing
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Pin Android SDK and Gradle version
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          gradle --version | grep -qx "Gradle 8.9"
+      - name: Validate release input and global high-water version
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          TAG: ${{ inputs.tag }}
+          CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          [[ "$CODE" =~ ^[1-9][0-9]{0,8}$ ]]
+          # Reserve global versionCode in reviewed main registry for every channel.
+          test "$CODE" = "$(cat release-version-code.txt)"
+          git fetch origin main
+          test "$CODE" = "$(git show origin/main:release-version-code.txt)"
+          # TSV: previous issued global versionCode, channel, tag. No current
+          # pending reservation in this immutable issuance history.
+          git show origin/main:release-version-history.tsv > "$RUNNER_TEMP/version-history.tsv"
+          test -s "$RUNNER_TEMP/version-history.tsv"
+          awk -F '\t' -v code="$CODE" '$1 !~ /^[0-9]+$/ || $1 >= code {bad=1} END {exit bad}' "$RUNNER_TEMP/version-history.tsv"
+          case "$CHANNEL:$GITHUB_REF_NAME:$TAG" in
+            stable:main:v*) [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]];;
+            beta:beta:v*) [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[1-9][0-9]*$ ]];;
+            dev:dev:v*) [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-dev\.[1-9][0-9]*$ ]];;
+            *) exit 1;;
+          esac
+          for heading in 'Что изменено' 'Что добавлено' 'Что исправлено'; do grep -q "$heading" RELEASE_NOTES_RU.md; done
+      - name: Dependency lock and tests
+        env:
+          RELEASE_CODE: ${{ inputs.version_code }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          test -f gradle/verification-metadata.xml
+          test -f app/gradle.lockfile
+          mkdir -p "$RUNNER_TEMP/policy"
+          javac -d "$RUNNER_TEMP/policy" app/src/main/java/ru/gosha/akvilontv/update/UpdatePolicy.java app/src/main/java/ru/gosha/akvilontv/update/UpdateIdleState.java tests/updater/*.java
+          java -cp "$RUNNER_TEMP/policy" UpdatePolicyTest
+          java -cp "$RUNNER_TEMP/policy" UpdateIdleStateTest
+          node tests/drawer_navigation.test.js
+          node tests/layout_geometry.test.js
+          node tests/state.test.js
+          gradle --no-daemon --dependency-verification strict -PreleaseVersionCode="$RELEASE_CODE" -PreleaseVersionName="${RELEASE_TAG#v}" clean test lint assembleRelease
+          test -f app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Sign, verify package and exact permanent certificate
+        env:
+          APK_KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_B64 }}
+          APK_STORE_PASSWORD: ${{ secrets.APK_STORE_PASSWORD }}
+          APK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+          APK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
+          EXPECTED_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ks="$(mktemp)"; trap 'rm -f "$ks"' EXIT
+          test -n "$APK_KEYSTORE_B64"
+          printf '%s' "$APK_KEYSTORE_B64" | base64 -d > "$ks"
+          unset APK_KEYSTORE_B64
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          test -x "$bt/apksigner"; test -x "$bt/aapt2"; test -x "$bt/zipalign"
+          mkdir -p signed
+          src=app/build/outputs/apk/release/app-release-unsigned.apk
+          "$bt/zipalign" -f -p 4 "$src" "$RUNNER_TEMP/aligned.apk"
+          "$bt/apksigner" sign --ks "$ks" --ks-key-alias "$APK_KEY_ALIAS" --ks-pass env:APK_STORE_PASSWORD --key-pass env:APK_KEY_PASSWORD --out signed/akvilon-tv.apk "$RUNNER_TEMP/aligned.apk"
+          unset APK_STORE_PASSWORD APK_KEY_PASSWORD APK_KEY_ALIAS
+          "$bt/apksigner" verify --verbose --print-certs signed/akvilon-tv.apk > "$RUNNER_TEMP/cert.txt"
+          grep -qx 'Number of signers: 1' "$RUNNER_TEMP/cert.txt"
+          grep -qx 'Signer #1 certificate SHA-256 digest: c219254eb24ad36de9ecabd38e8be226ad698e6195156b8103c88d60cf59356b' "$RUNNER_TEMP/cert.txt"
+          badging="$("$bt/aapt2" dump badging signed/akvilon-tv.apk)"
+          printf '%s\n' "$badging" | grep -Eq "^package: name='ru.gosha.akvilontv.test' versionCode='$EXPECTED_CODE'"
+          (cd signed && sha256sum akvilon-tv.apk > SHA256SUMS.txt)
+          cp RELEASE_NOTES_RU.md signed/
+      - name: Prepare draft only; owner manually publishes on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          (cd signed && sha256sum -c SHA256SUMS.txt)
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 1; fi
+          flags=(--draft --target "$GITHUB_SHA")
+          if [ "$CHANNEL" = beta ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" "${flags[@]}" --title "$TAG" --notes-file signed/RELEASE_NOTES_RU.md signed/akvilon-tv.apk signed/SHA256SUMS.txt
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' | grep -qx true
+      - name: Remove local signed candidate
+        if: always()
+        run: rm -f signed/akvilon-tv.apk "$RUNNER_TEMP/aligned.apk"

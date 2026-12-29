@@ -8,12 +8,10 @@ s=S.next(s,'mute',at);assert.equal(s.phase,'ringing');assert.equal(s.muted,true)
 s=S.next(s,'hide',at);assert.equal(s.phase,'ringing');assert.equal(s.hidden,true);assert.equal(s.muted,true);assert.equal(S.tick(s,100000),s);
 s=S.next(s,'show',at);assert.equal(s.hidden,false);assert.equal(s.phase,'ringing');assert.equal(s.muted,true);
 s=S.next(s,'answer',at);assert.equal(s.phase,'active');assert.equal(S.next(s,'confirm'),s);
-s=S.next(s,'requestOpen',at);assert.equal(s.confirm,true);assert.equal(s.openCount,0);
-s=S.next(s,'cancel',at);assert.equal(s.openCount,0);assert.equal(s.confirm,false);
-s=S.next(s,'requestOpen',at);s=S.next(s,'confirm',at);assert.equal(s.openCount,1);assert.equal(s.phase,'hall');assert.equal(s.deadline,16000);
+s=S.next(s,'requestOpen',at);assert.equal(s.confirm,false);assert.equal(s.openCount,1);assert.equal(s.phase,'hall');assert.equal(s.deadline,16000);
 assert.equal(S.tick(s,15999),s);assert.equal(S.tick(s,16000).phase,'ended');
 s=S.interact(s);assert.equal(s.deadline,null);assert.equal(S.tick(s,999999),s);assert.equal(S.next(s,'confirm'),s);
 s=S.next(s,'closeHall',at);assert.equal(s.phase,'ended');assert.equal(S.next(s,'requestOpen'),s);
 s=S.next(s,'incoming',at);s=S.next(s,'end',at);assert.equal(s.phase,'hall');assert.equal(s.deadline,16000);
 s=S.next(s,'closeHall',at);s=S.next(s,'incoming',at);s=S.next(s,'answer',at);s=S.next(s,'end',at);assert.equal(s.phase,'hall');assert.equal(s.deadline,16000);
-console.log('PASS: mute/hide preserve call, restore muted, explicit mock confirm only, hall after open/reject/end, 15s expiry, arbitrary remote interaction cancels timer, manual close');
+console.log('PASS: mute/hide preserve call, restore muted, one explicit simulated door click, hall after open/reject/end, 15s expiry, arbitrary remote interaction cancels timer, manual close');
